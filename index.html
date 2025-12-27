@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>算法工程师个人主页 - AI Enhanced</title>
+    
+    <!-- 1. 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                        'bounce': 'bounce 2s infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 2. 引入 React 和 Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Markdown 渲染 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- 3. 引入 Lucide 图标库 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body { opacity: 0; animation: fadeIn 0.5s forwards; }
+        @keyframes fadeIn { to { opacity: 1; } }
+        
+        /* 自定义滚动条 */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Markdown 样式微调 */
+        .prose h3 { font-size: 1.1rem; font-weight: bold; margin-top: 1rem; margin-bottom: 0.5rem; color: #6366f1; }
+        .prose ul { list-style-type: disc; padding-left: 1.2rem; margin-bottom: 0.5rem; }
+        .prose p { margin-bottom: 0.5rem; }
+        .prose strong { color: inherit; font-weight: 700; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        
+        // --- 图标组件 ---
+        const Icon = ({ name, className, ...props }) => {
+            const iconName = name.charAt(0).toLowerCase() + name.slice(1);
+            useEffect(() => { lucide.createIcons(); });
+            return <i data-lucide={iconName} className={className} {...props}></i>;
+        };
+        const Github = (p) => <Icon name="Github" {...p} />;
+        const Linkedin = (p) => <Icon name="Linkedin" {...p} />;
+        const Mail = (p) => <Icon name="Mail" {...p} />;
+        const Terminal = (p) => <Icon name="Terminal" {...p} />;
+        const Cpu = (p) => <Icon name="Cpu" {...p} />;
+        const Code2 = (p) => <Icon name="Code2" {...p} />;
+        const Brain = (p) => <Icon name="Brain" {...p} />;
+        const ChevronDown = (p) => <Icon name="ChevronDown" {...p} />;
+        const ExternalLink = (p) => <Icon name="ExternalLink" {...p} />;
+        const BookOpen = (p) => <Icon name="BookOpen" {...p} />;
+        const Award = (p) => <Icon name="Award" {...p} />;
+        const Moon = (p) => <Icon name="Moon" {...p} />;
+        const Sun = (p) => <Icon name="Sun" {...p} />;
+        const Sparkles = (p) => <Icon name="Sparkles" {...p} />;
+        const MessageSquare = (p) => <Icon name="MessageSquare" {...p} />;
+        const Send = (p) => <Icon name="Send" {...p} />;
+        const X = (p) => <Icon name="X" {...p} />;
+        const Loader2 = (p) => <Icon name="Loader2" {...p} />;
+        const Bot = (p) => <Icon name="Bot" {...p} />;
+
+        // --- 数据配置 ---
+        const PERSONAL_INFO = {
+            name: "张算法",
+            title: "高级算法工程师 / AI 研究员",
+            tagline: "致力于将前沿深度学习模型转化为实际生产力。",
+            bio: "拥有5年机器学习从业经验，专注于计算机视觉（CV）和自然语言处理（NLP）。热衷于大模型微调、推理加速以及边缘端部署。",
+            email: "contact@example.com",
+            github: "https://github.com",
+            linkedin: "https://linkedin.com"
+        };
+
+        const SKILLS = [
+            { category: "核心语言", items: ["Python", "C++", "CUDA", "SQL"] },
+            { category: "深度学习框架", items: ["PyTorch", "TensorFlow", "JAX", "TensorRT"] },
+            { category: "模型架构", items: ["Transformers", "CNNs", "Diffusion Models", "LLMs"] },
+            { category: "工具 & MLOps", items: ["Docker", "Kubernetes", "Git", "MLflow", "HuggingFace"] },
+        ];
+
+        const EXPERIENCES = [
+            {
+                id: 1,
+                role: "高级算法工程师",
+                company: "科技独角兽公司",
+                period: "2021 - 至今",
+                description: "负责大规模推荐系统重构。设计了双塔模型提升召回率，使点击率（CTR）提升了15%。主导了基于Kubernetes的模型服务化部署平台搭建。"
+            },
+            {
+                id: 2,
+                role: "算法研究员",
+                company: "AI 实验室",
+                period: "2019 - 2021",
+                description: "研究弱监督学习在医疗影像中的应用。发表 CVPR 论文一篇。优化了目标检测算法，在低算力设备上将推理速度提升了 2 倍。"
+            },
+            {
+                id: 3,
+                role: "计算机科学硕士",
+                company: "某知名大学",
+                period: "2016 - 2019",
+                description: "主修人工智能方向，毕业论文关于生成对抗网络（GAN）的稳定性研究。获国家奖学金。"
+            }
+        ];
+
+        const PROJECTS = [
+            {
+                id: 1,
+                title: "Nano-LLM 推理引擎",
+                category: "LLM / C++",
+                description: "一个基于 C++ 编写的轻量级大语言模型推理库，支持 LLaMA 架构。通过量化和算子融合，在消费级 CPU 上实现了实时的 Token 生成速度。",
+                tags: ["C++", "CUDA", "LLaMA", "Quantization"],
+                link: "#",
+                metric: "推理速度提升 40%"
+            },
+            {
+                id: 2,
+                title: "多模态情感分析系统",
+                category: "NLP / CV",
+                description: "结合文本和面部表情视频流的情感分析框架。使用了跨模态注意力机制（Cross-modal Attention），在基准数据集上达到了 SOTA 效果。",
+                tags: ["PyTorch", "Transformer", "Multimodal"],
+                link: "#",
+                metric: "准确率 92.5%"
+            },
+            {
+                id: 3,
+                title: "自动驾驶车道线检测",
+                category: "Computer Vision",
+                description: "针对极端天气（雨雪、黑夜）优化的车道线分割网络。采用了轻量级 Backbone 设计，适合嵌入式部署。",
+                tags: ["Semantic Segmentation", "TensorRT", "OpenCV"],
+                link: "#",
+                metric: "FPS > 60"
+            }
+        ];
+
+        // --- Gemini API Helper ---
+        const callGemini = async (prompt, systemPrompt, apiKey) => {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{
+                    parts: [{ text: prompt }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+                
+                const data = await response.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text || "抱歉，我暂时无法回答这个问题。";
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                return `错误: ${error.message}. 请检查您的 API Key 是否正确。`;
+            }
+        };
+
+        // --- AI 模态框组件 (Deep Dive) ---
+        const AIDeepDiveModal = ({ isOpen, onClose, project, apiKey }) => {
+            const [content, setContent] = useState("");
+            const [loading, setLoading] = useState(false);
+
+            useEffect(() => {
+                if (isOpen && project && apiKey) {
+                    generateDeepDive();
+                } else if (isOpen && !apiKey) {
+                    setContent("请先在右下角的聊天窗口中输入您的 Gemini API Key 以启用 AI 功能。");
+                }
+            }, [isOpen, project]);
+
+            const generateDeepDive = async () => {
+                setLoading(true);
+                setContent("");
+                const prompt = `为项目 "${project.title}" 生成一份技术深度解析。
+                项目描述: ${project.description}
+                技术栈: ${project.tags.join(", ")}
+                
+                请包含以下章节 (使用 Markdown 格式):
+                1. 核心挑战 (Technical Challenges)
+                2. 架构设计与解决方案 (Architecture & Solution)
+                3. 性能优化细节 (Optimization Details)
+                4. 潜在改进方向 (Future Work)
+                
+                保持专业、硬核，符合高级算法工程师的口吻。`;
+                
+                const res = await callGemini(prompt, "You are an expert Algorithm Engineer.", apiKey);
+                setContent(res);
+                setLoading(false);
+            };
+
+            if (!isOpen) return null;
+
+            return (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                    <div className="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden shadow-2xl flex flex-col border border-slate-200 dark:border-slate-700">
+                        <div className="p-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-900/50">
+                            <h3 className="font-bold text-lg flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+                                <Sparkles className="w-5 h-5" />
+                                AI 技术深度解析: {project?.title}
+                            </h3>
+                            <button onClick={onClose} className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors">
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-6 overflow-y-auto custom-scrollbar flex-1 text-slate-700 dark:text-slate-300">
+                            {loading ? (
+                                <div className="flex flex-col items-center justify-center h-64 space-y-4">
+                                    <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+                                    <p className="text-sm text-slate-500 animate-pulse">正在分析架构与代码逻辑...</p>
+                                </div>
+                            ) : (
+                                <div className="prose dark:prose-invert max-w-none text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: marked.parse(content) }}></div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- AI 聊天组件 ---
+        const AIChatWidget = ({ apiKey, setApiKey }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const [messages, setMessages] = useState([
+                { role: 'assistant', text: `你好！我是 ${PERSONAL_INFO.name} 的 AI 数字分身。你可以问我关于他的经历、技术栈或项目的任何问题！` }
+            ]);
+            const [input, setInput] = useState("");
+            const [isLoading, setIsLoading] = useState(false);
+            const messagesEndRef = useRef(null);
+
+            const scrollToBottom = () => {
+                messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            };
+
+            useEffect(() => { scrollToBottom(); }, [messages, isOpen]);
+
+            const handleSend = async () => {
+                if (!input.trim()) return;
+                
+                if (!apiKey) {
+                    // Try to detect if user entered a key in the input box as a fallback
+                    if (input.startsWith("AIza")) {
+                        setApiKey(input.trim());
+                        setInput("");
+                        setMessages(prev => [...prev, { role: 'assistant', text: "API Key 已保存！现在你可以问我问题了。" }]);
+                        return;
+                    }
+                    setMessages(prev => [...prev, { role: 'user', text: input }, { role: 'assistant', text: "请先点击上方的 '设置 Key' 或直接在此输入您的 Gemini API Key 以开始对话。" }]);
+                    setInput("");
+                    return;
+                }
+
+                const userMsg = input;
+                setInput("");
+                setMessages(prev => [...prev, { role: 'user', text: userMsg }]);
+                setIsLoading(true);
+
+                // 构建 Context
+                const context = JSON.stringify({ info: PERSONAL_INFO, skills: SKILLS, exp: EXPERIENCES, projects: PROJECTS });
+                const systemPrompt = `你是一个专业的 AI 助手，代表算法工程师 "${PERSONAL_INFO.name}"。
+                你的任务是基于以下 JSON 数据回答访问者关于该工程师的问题：
+                ${context}
+                
+                规则：
+                1. 保持专业、谦逊但自信的语气。
+                2. 如果被问及 JSON 中不存在的信息，请礼貌地表示你只了解他的职业背景。
+                3. 回答要简洁有力。
+                4. 请用中文回答。`;
+
+                const reply = await callGemini(userMsg, systemPrompt, apiKey);
+                
+                setMessages(prev => [...prev, { role: 'assistant', text: reply }]);
+                setIsLoading(false);
+            };
+
+            return (
+                <>
+                    {/* Toggle Button */}
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="fixed bottom-6 right-6 z-50 p-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-lg shadow-indigo-500/40 transition-all hover:scale-110 group"
+                    >
+                        {isOpen ? <X className="w-6 h-6" /> : <Bot className="w-6 h-6" />}
+                        {!isOpen && (
+                            <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-sm">
+                                AI 助手在线
+                            </span>
+                        )}
+                    </button>
+
+                    {/* Chat Window */}
+                    {isOpen && (
+                        <div className="fixed bottom-24 right-6 z-50 w-80 md:w-96 h-[500px] bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden animate-fade-in-up">
+                            {/* Header */}
+                            <div className="p-4 bg-indigo-600 text-white flex justify-between items-center">
+                                <div className="flex items-center gap-2">
+                                    <Bot className="w-5 h-5" />
+                                    <span className="font-bold">AI 数字分身</span>
+                                </div>
+                                {!apiKey && <span className="text-xs bg-red-500/20 px-2 py-0.5 rounded text-red-100">未配置 Key</span>}
+                            </div>
+
+                            {/* API Key Input (if missing) */}
+                            {!apiKey && (
+                                <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-100 dark:border-amber-800/50 text-xs">
+                                    <p className="text-amber-800 dark:text-amber-200 mb-2">需要 Gemini API Key 才能启用 AI 功能。</p>
+                                    <input 
+                                        type="password" 
+                                        placeholder="粘贴 API Key (AIza...)" 
+                                        className="w-full p-2 rounded border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') setApiKey(e.target.value);
+                                        }}
+                                    />
+                                </div>
+                            )}
+
+                            {/* Messages */}
+                            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 dark:bg-slate-900/50">
+                                {messages.map((msg, idx) => (
+                                    <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                        <div className={`max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed ${
+                                            msg.role === 'user' 
+                                                ? 'bg-indigo-600 text-white rounded-tr-none' 
+                                                : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 shadow-sm rounded-tl-none border border-slate-100 dark:border-slate-600'
+                                        }`}>
+                                            {msg.text}
+                                        </div>
+                                    </div>
+                                ))}
+                                {isLoading && (
+                                    <div className="flex justify-start">
+                                        <div className="bg-white dark:bg-slate-700 p-3 rounded-2xl rounded-tl-none shadow-sm flex gap-1">
+                                            <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"></div>
+                                            <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce delay-75"></div>
+                                            <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce delay-150"></div>
+                                        </div>
+                                    </div>
+                                )}
+                                <div ref={messagesEndRef} />
+                            </div>
+
+                            {/* Input */}
+                            <div className="p-3 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex gap-2">
+                                <input 
+                                    type="text" 
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                                    placeholder="问点什么..."
+                                    className="flex-1 bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                />
+                                <button 
+                                    onClick={handleSend}
+                                    disabled={!input.trim() || isLoading}
+                                    className="p-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                >
+                                    <Send className="w-4 h-4" />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </>
+            );
+        };
+
+        // --- 主组件 ---
+        const SectionTitle = ({ icon: IconComponent, title, subtitle }) => (
+            <div className="mb-12 text-center">
+                <div className="flex items-center justify-center gap-2 mb-2">
+                    <IconComponent className="w-6 h-6 text-indigo-500" />
+                    <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100">{title}</h2>
+                </div>
+                <div className="w-20 h-1 mx-auto bg-indigo-500 rounded-full mb-4"></div>
+                {subtitle && <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">{subtitle}</p>}
+            </div>
+        );
+
+        const SkillCard = ({ category, items }) => (
+            <div className="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-slate-100 dark:border-slate-700">
+                <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+                    <Code2 className="w-5 h-5 text-indigo-500" />
+                    {category}
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                    {items.map((item, idx) => (
+                        <span key={idx} className="px-3 py-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 rounded-full text-sm font-medium border border-indigo-100 dark:border-indigo-800/50">
+                            {item}
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const TimelineItem = ({ data, isLast }) => (
+            <div className="relative pl-8 md:pl-0">
+                <div className="hidden md:block absolute left-1/2 -ml-0.5 w-0.5 bg-slate-200 dark:bg-slate-700 h-full top-0"></div>
+                <div className={`md:flex items-center justify-between ${isLast ? '' : 'mb-12'}`}>
+                    <div className="md:w-[45%] mb-4 md:mb-0 md:text-right md:pr-12">
+                        <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100">{data.role}</h3>
+                        <p className="text-indigo-600 dark:text-indigo-400 font-medium">{data.company}</p>
+                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 flex items-center md:justify-end gap-1">
+                            <Award className="w-4 h-4" />
+                            {data.period}
+                        </p>
+                    </div>
+                    <div className="absolute left-0 md:left-1/2 -translate-x-[5px] md:-translate-x-1/2 w-4 h-4 rounded-full bg-indigo-500 border-4 border-white dark:border-slate-900 z-10 shadow-md"></div>
+                    <div className="md:w-[45%] md:pl-12">
+                        <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg border border-slate-100 dark:border-slate-700">
+                            {data.description}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const ProjectCard = ({ project, onDeepDive }) => (
+            <div className="group bg-white dark:bg-slate-800 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all duration-300 hover:-translate-y-1 shadow-sm hover:shadow-xl flex flex-col h-full">
+                <div className="p-6 flex-1 flex flex-col">
+                    <div className="flex justify-between items-start mb-4">
+                        <div>
+                            <span className="text-xs font-bold tracking-wider text-indigo-500 uppercase">{project.category}</span>
+                            <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mt-1 group-hover:text-indigo-500 transition-colors">
+                                {project.title}
+                            </h3>
+                        </div>
+                        <a href={project.link} className="p-2 bg-slate-100 dark:bg-slate-700 rounded-full hover:bg-indigo-500 hover:text-white transition-colors">
+                            <ExternalLink className="w-5 h-5" />
+                        </a>
+                    </div>
+                    <p className="text-slate-600 dark:text-slate-400 mb-6 text-sm line-clamp-3">{project.description}</p>
+                    {project.metric && (
+                        <div className="mb-4 py-2 px-3 bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800 rounded-lg inline-block w-fit">
+                            <span className="text-green-700 dark:text-green-400 text-xs font-bold flex items-center gap-1">
+                                <Terminal className="w-3 h-3" />
+                                {project.metric}
+                            </span>
+                        </div>
+                    )}
+                    <div className="flex flex-wrap gap-2 mt-auto mb-4">
+                        {project.tags.map((tag, idx) => (
+                            <span key={idx} className="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50 px-2 py-1 rounded">#{tag}</span>
+                        ))}
+                    </div>
+                    
+                    <button 
+                        onClick={() => onDeepDive(project)}
+                        className="w-full mt-2 py-2 px-4 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
+                    >
+                        <Sparkles className="w-3 h-3" /> AI 技术深度解析
+                    </button>
+                </div>
+            </div>
+        );
+
+        function App() {
+            const [darkMode, setDarkMode] = useState(true);
+            const [activeSection, setActiveSection] = useState('home');
+            const [apiKey, setApiKey] = useState(""); // State for API Key
+            const [deepDiveProject, setDeepDiveProject] = useState(null); // Selected project for modal
+
+            // Try to load key from localStorage on mount
+            useEffect(() => {
+                const storedKey = localStorage.getItem("gemini_api_key");
+                if (storedKey) setApiKey(storedKey);
+            }, []);
+
+            // Save key when changed
+            useEffect(() => {
+                if (apiKey) localStorage.setItem("gemini_api_key", apiKey);
+            }, [apiKey]);
+
+            useEffect(() => {
+                if (darkMode) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }, [darkMode]);
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    const sections = ['home', 'skills', 'experience', 'projects'];
+                    const scrollPosition = window.scrollY + 200;
+                    for (const section of sections) {
+                        const element = document.getElementById(section);
+                        if (element && element.offsetTop <= scrollPosition) {
+                            setActiveSection(section);
+                        }
+                    }
+                };
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            useEffect(() => {
+                lucide.createIcons();
+            });
+
+            const scrollToSection = (id) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            };
+
+            return (
+                <div className={`min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300`}>
+                    
+                    {/* 导航栏 */}
+                    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+                        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+                            <div className="font-bold text-xl tracking-tighter flex items-center gap-2">
+                                <Terminal className="w-6 h-6 text-indigo-500" />
+                                <span>DEV<span className="text-indigo-500">_ALGO</span></span>
+                            </div>
+                            
+                            <div className="hidden md:flex items-center gap-8">
+                                {['Home', 'Skills', 'Experience', 'Projects'].map((item) => (
+                                    <button
+                                        key={item}
+                                        onClick={() => scrollToSection(item.toLowerCase())}
+                                        className={`text-sm font-medium transition-colors hover:text-indigo-500 ${
+                                        activeSection === item.toLowerCase() 
+                                            ? 'text-indigo-500' 
+                                            : 'text-slate-600 dark:text-slate-400'
+                                        }`}
+                                    >
+                                        {item}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                                <button 
+                                onClick={() => setDarkMode(!darkMode)}
+                                className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                >
+                                {darkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-slate-600" />}
+                                </button>
+                                <a href={PERSONAL_INFO.github} target="_blank" className="hidden md:block text-slate-500 hover:text-indigo-500 transition-colors"><Github className="w-5 h-5" /></a>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* Hero Section */}
+                    <section id="home" className="min-h-screen flex items-center pt-16 relative overflow-hidden">
+                        <div className="absolute top-20 right-0 -mr-20 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+                        <div className="absolute bottom-20 left-0 -ml-20 w-72 h-72 bg-purple-500/20 rounded-full blur-3xl"></div>
+                        
+                        <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center relative z-10">
+                            <div>
+                                <div className="inline-block px-3 py-1 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 rounded-full text-sm font-semibold mb-6 animate-fade-in-up">
+                                    Hello World, I am
+                                </div>
+                                <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight tracking-tight">
+                                    {PERSONAL_INFO.name}
+                                </h1>
+                                <p className="text-xl md:text-2xl text-slate-600 dark:text-slate-400 mb-8 font-light">
+                                    {PERSONAL_INFO.title}
+                                </p>
+                                <p className="text-slate-500 dark:text-slate-400 mb-8 leading-relaxed max-w-lg">
+                                    {PERSONAL_INFO.bio}
+                                </p>
+                                <div className="flex gap-4">
+                                    <button onClick={() => scrollToSection('contact')} className="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-all shadow-lg shadow-indigo-500/30 flex items-center gap-2">
+                                        <Mail className="w-4 h-4" /> 联系我
+                                    </button>
+                                    <button onClick={() => scrollToSection('projects')} className="px-8 py-3 border border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 text-slate-700 dark:text-slate-300 rounded-lg font-medium transition-all flex items-center gap-2">
+                                        <Code2 className="w-4 h-4" /> 查看项目
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div className="relative hidden md:block group">
+                                <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl rotate-6 opacity-20 group-hover:rotate-3 transition-transform duration-500"></div>
+                                <div className="relative bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl font-mono text-sm leading-6">
+                                    <div className="flex items-center gap-2 mb-4 border-b border-slate-100 dark:border-slate-700 pb-4">
+                                        <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                                        <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                        <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                                        <span className="ml-2 text-xs text-slate-400">model_training.py</span>
+                                    </div>
+                                    <div className="text-slate-600 dark:text-slate-400">
+                                        <p><span className="text-purple-500">import</span> torch</p>
+                                        <p><span className="text-purple-500">import</span> torch.nn <span className="text-purple-500">as</span> nn</p>
+                                        <br/>
+                                        <p><span className="text-indigo-500">class</span> <span className="text-yellow-500">TransformerBlock</span>(nn.Module):</p>
+                                        <p className="pl-4"><span className="text-indigo-500">def</span> <span className="text-blue-500">__init__</span>(self, embed_dim, num_heads):</p>
+                                        <p className="pl-8">super().<span className="text-blue-500">__init__</span>()</p>
+                                        <p className="pl-8">self.attention = nn.MultiheadAttention(...)</p>
+                                        <p className="pl-8">self.feed_forward = nn.Sequential(...)</p>
+                                        <br/>
+                                        <p><span className="text-slate-400"># TODO: Optimize for inference </span></p>
+                                        <p className="animate-pulse">_</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer" onClick={() => scrollToSection('skills')}>
+                            <ChevronDown className="w-6 h-6 text-slate-400" />
+                        </div>
+                    </section>
+
+                    {/* Skills Section */}
+                    <section id="skills" className="py-24 bg-white dark:bg-slate-900/50">
+                        <div className="max-w-6xl mx-auto px-6">
+                            <SectionTitle icon={Cpu} title="技术栈" subtitle="我的工具箱，涵盖从数据处理、模型训练到生产环境部署的全流程技术。" />
+                            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                {SKILLS.map((skill, idx) => (
+                                    <SkillCard key={idx} category={skill.category} items={skill.items} />
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Experience Section */}
+                    <section id="experience" className="py-24">
+                        <div className="max-w-4xl mx-auto px-6">
+                            <SectionTitle icon={BookOpen} title="经历" subtitle="我在学术界和工业界的探索轨迹。" />
+                            <div className="relative py-8">
+                                {EXPERIENCES.map((exp, idx) => (
+                                    <TimelineItem key={exp.id} data={exp} isLast={idx === EXPERIENCES.length - 1} />
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Projects Section */}
+                    <section id="projects" className="py-24 bg-white dark:bg-slate-900/50">
+                        <div className="max-w-6xl mx-auto px-6">
+                            <SectionTitle icon={Brain} title="精选项目" subtitle="展示部分开源贡献及核心研发成果。" />
+                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {PROJECTS.map((project) => (
+                                    <ProjectCard 
+                                        key={project.id} 
+                                        project={project} 
+                                        onDeepDive={(p) => setDeepDiveProject(p)} 
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Footer */}
+                    <footer id="contact" className="py-12 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+                        <div className="max-w-6xl mx-auto px-6 flex flex-col items-center text-center">
+                            <h2 className="text-2xl font-bold mb-6 text-slate-800 dark:text-slate-100">Ready to Collaborate?</h2>
+                            <p className="text-slate-600 dark:text-slate-400 mb-8 max-w-lg">
+                                如果您对我的研究感兴趣，或者有合作意向，欢迎随时通过邮件联系。
+                            </p>
+                            <a href={`mailto:${PERSONAL_INFO.email}`} className="flex items-center gap-2 px-6 py-3 bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 rounded-full font-bold hover:opacity-90 transition-opacity mb-8">
+                                <Mail className="w-5 h-5" />
+                                {PERSONAL_INFO.email}
+                            </a>
+                            <div className="flex gap-6 mb-8">
+                                <a href={PERSONAL_INFO.github} className="text-slate-400 hover:text-indigo-500 transition-colors"><Github className="w-6 h-6" /></a>
+                                <a href={PERSONAL_INFO.linkedin} className="text-slate-400 hover:text-indigo-500 transition-colors"><Linkedin className="w-6 h-6" /></a>
+                            </div>
+                            <p className="text-sm text-slate-500">
+                                © {new Date().getFullYear()} {PERSONAL_INFO.name}. Built with React & Tailwind.
+                            </p>
+                        </div>
+                    </footer>
+                    
+                    {/* Floating Widgets */}
+                    <AIChatWidget apiKey={apiKey} setApiKey={setApiKey} />
+                    <AIDeepDiveModal 
+                        isOpen={!!deepDiveProject} 
+                        project={deepDiveProject} 
+                        apiKey={apiKey}
+                        onClose={() => setDeepDiveProject(null)} 
+                    />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
