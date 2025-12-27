@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>算法工程师个人主页 - AI Enhanced</title>
-    
+
     <!-- 1. 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -37,29 +38,62 @@
 
     <!-- 3. 引入 Lucide 图标库 -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
+
     <style>
-        body { opacity: 0; animation: fadeIn 0.5s forwards; }
-        @keyframes fadeIn { to { opacity: 1; } }
-        
+        body {
+            opacity: 0;
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
         /* 自定义滚动条 */
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
         /* Markdown 样式微调 */
-        .prose h3 { font-size: 1.1rem; font-weight: bold; margin-top: 1rem; margin-bottom: 0.5rem; color: #6366f1; }
-        .prose ul { list-style-type: disc; padding-left: 1.2rem; margin-bottom: 0.5rem; }
-        .prose p { margin-bottom: 0.5rem; }
-        .prose strong { color: inherit; font-weight: 700; }
+        .prose h3 {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: #6366f1;
+        }
+
+        .prose ul {
+            list-style-type: disc;
+            padding-left: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .prose p {
+            margin-bottom: 0.5rem;
+        }
+
+        .prose strong {
+            color: inherit;
+            font-weight: 700;
+        }
     </style>
 </head>
+
 <body class="bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
-    
+
     <div id="root"></div>
 
     <script type="text/babel">
         const { useState, useEffect, useRef } = React;
-        
+
         // --- 图标组件 ---
         const Icon = ({ name, className, ...props }) => {
             const iconName = name.charAt(0).toLowerCase() + name.slice(1);
@@ -131,7 +165,7 @@
         const PROJECTS = [
             {
                 id: 1,
-                title: "Nano-LLM 推理引擎",
+                title: "自动生成工具",
                 category: "LLM / C++",
                 description: "一个基于 C++ 编写的轻量级大语言模型推理库，支持 LLaMA 架构。通过量化和算子融合，在消费级 CPU 上实现了实时的 Token 生成速度。",
                 tags: ["C++", "CUDA", "LLaMA", "Quantization"],
@@ -161,7 +195,7 @@
         // --- Gemini API Helper ---
         const callGemini = async (prompt, systemPrompt, apiKey) => {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
-            
+
             const payload = {
                 contents: [{
                     parts: [{ text: prompt }]
@@ -177,9 +211,9 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                
+
                 if (!response.ok) throw new Error(`API Error: ${response.status}`);
-                
+
                 const data = await response.json();
                 return data.candidates?.[0]?.content?.parts?.[0]?.text || "抱歉，我暂时无法回答这个问题。";
             } catch (error) {
@@ -215,7 +249,7 @@
                 4. 潜在改进方向 (Future Work)
                 
                 保持专业、硬核，符合高级算法工程师的口吻。`;
-                
+
                 const res = await callGemini(prompt, "You are an expert Algorithm Engineer.", apiKey);
                 setContent(res);
                 setLoading(false);
@@ -268,7 +302,7 @@
 
             const handleSend = async () => {
                 if (!input.trim()) return;
-                
+
                 if (!apiKey) {
                     // Try to detect if user entered a key in the input box as a fallback
                     if (input.startsWith("AIza")) {
@@ -300,7 +334,7 @@
                 4. 请用中文回答。`;
 
                 const reply = await callGemini(userMsg, systemPrompt, apiKey);
-                
+
                 setMessages(prev => [...prev, { role: 'assistant', text: reply }]);
                 setIsLoading(false);
             };
@@ -308,7 +342,7 @@
             return (
                 <>
                     {/* Toggle Button */}
-                    <button 
+                    <button
                         onClick={() => setIsOpen(!isOpen)}
                         className="fixed bottom-6 right-6 z-50 p-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-lg shadow-indigo-500/40 transition-all hover:scale-110 group"
                     >
@@ -336,9 +370,9 @@
                             {!apiKey && (
                                 <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-100 dark:border-amber-800/50 text-xs">
                                     <p className="text-amber-800 dark:text-amber-200 mb-2">需要 Gemini API Key 才能启用 AI 功能。</p>
-                                    <input 
-                                        type="password" 
-                                        placeholder="粘贴 API Key (AIza...)" 
+                                    <input
+                                        type="password"
+                                        placeholder="粘贴 API Key (AIza...)"
                                         className="w-full p-2 rounded border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-amber-500"
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter') setApiKey(e.target.value);
@@ -351,11 +385,10 @@
                             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 dark:bg-slate-900/50">
                                 {messages.map((msg, idx) => (
                                     <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                        <div className={`max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed ${
-                                            msg.role === 'user' 
-                                                ? 'bg-indigo-600 text-white rounded-tr-none' 
+                                        <div className={`max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed ${msg.role === 'user'
+                                                ? 'bg-indigo-600 text-white rounded-tr-none'
                                                 : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 shadow-sm rounded-tl-none border border-slate-100 dark:border-slate-600'
-                                        }`}>
+                                            }`}>
                                             {msg.text}
                                         </div>
                                     </div>
@@ -374,15 +407,15 @@
 
                             {/* Input */}
                             <div className="p-3 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex gap-2">
-                                <input 
-                                    type="text" 
+                                <input
+                                    type="text"
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                                     placeholder="问点什么..."
                                     className="flex-1 bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                 />
-                                <button 
+                                <button
                                     onClick={handleSend}
                                     disabled={!input.trim() || isLoading}
                                     className="p-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
@@ -474,8 +507,8 @@
                             <span key={idx} className="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50 px-2 py-1 rounded">#{tag}</span>
                         ))}
                     </div>
-                    
-                    <button 
+
+                    <button
                         onClick={() => onDeepDive(project)}
                         className="w-full mt-2 py-2 px-4 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
                     >
@@ -538,7 +571,7 @@
 
             return (
                 <div className={`min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300`}>
-                    
+
                     {/* 导航栏 */}
                     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
                         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
@@ -546,17 +579,16 @@
                                 <Terminal className="w-6 h-6 text-indigo-500" />
                                 <span>DEV<span className="text-indigo-500">_ALGO</span></span>
                             </div>
-                            
+
                             <div className="hidden md:flex items-center gap-8">
                                 {['Home', 'Skills', 'Experience', 'Projects'].map((item) => (
                                     <button
                                         key={item}
                                         onClick={() => scrollToSection(item.toLowerCase())}
-                                        className={`text-sm font-medium transition-colors hover:text-indigo-500 ${
-                                        activeSection === item.toLowerCase() 
-                                            ? 'text-indigo-500' 
-                                            : 'text-slate-600 dark:text-slate-400'
-                                        }`}
+                                        className={`text-sm font-medium transition-colors hover:text-indigo-500 ${activeSection === item.toLowerCase()
+                                                ? 'text-indigo-500'
+                                                : 'text-slate-600 dark:text-slate-400'
+                                            }`}
                                     >
                                         {item}
                                     </button>
@@ -564,11 +596,11 @@
                             </div>
 
                             <div className="flex items-center gap-4">
-                                <button 
-                                onClick={() => setDarkMode(!darkMode)}
-                                className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                                <button
+                                    onClick={() => setDarkMode(!darkMode)}
+                                    className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                 >
-                                {darkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-slate-600" />}
+                                    {darkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-slate-600" />}
                                 </button>
                                 <a href={PERSONAL_INFO.github} target="_blank" className="hidden md:block text-slate-500 hover:text-indigo-500 transition-colors"><Github className="w-5 h-5" /></a>
                             </div>
@@ -579,7 +611,7 @@
                     <section id="home" className="min-h-screen flex items-center pt-16 relative overflow-hidden">
                         <div className="absolute top-20 right-0 -mr-20 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
                         <div className="absolute bottom-20 left-0 -ml-20 w-72 h-72 bg-purple-500/20 rounded-full blur-3xl"></div>
-                        
+
                         <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center relative z-10">
                             <div>
                                 <div className="inline-block px-3 py-1 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300 rounded-full text-sm font-semibold mb-6 animate-fade-in-up">
@@ -603,7 +635,7 @@
                                     </button>
                                 </div>
                             </div>
-                            
+
                             <div className="relative hidden md:block group">
                                 <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl rotate-6 opacity-20 group-hover:rotate-3 transition-transform duration-500"></div>
                                 <div className="relative bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-2xl font-mono text-sm leading-6">
@@ -616,13 +648,13 @@
                                     <div className="text-slate-600 dark:text-slate-400">
                                         <p><span className="text-purple-500">import</span> torch</p>
                                         <p><span className="text-purple-500">import</span> torch.nn <span className="text-purple-500">as</span> nn</p>
-                                        <br/>
+                                        <br />
                                         <p><span className="text-indigo-500">class</span> <span className="text-yellow-500">TransformerBlock</span>(nn.Module):</p>
                                         <p className="pl-4"><span className="text-indigo-500">def</span> <span className="text-blue-500">__init__</span>(self, embed_dim, num_heads):</p>
                                         <p className="pl-8">super().<span className="text-blue-500">__init__</span>()</p>
                                         <p className="pl-8">self.attention = nn.MultiheadAttention(...)</p>
                                         <p className="pl-8">self.feed_forward = nn.Sequential(...)</p>
-                                        <br/>
+                                        <br />
                                         <p><span className="text-slate-400"># TODO: Optimize for inference </span></p>
                                         <p className="animate-pulse">_</p>
                                     </div>
@@ -664,10 +696,10 @@
                             <SectionTitle icon={Brain} title="精选项目" subtitle="展示部分开源贡献及核心研发成果。" />
                             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                                 {PROJECTS.map((project) => (
-                                    <ProjectCard 
-                                        key={project.id} 
-                                        project={project} 
-                                        onDeepDive={(p) => setDeepDiveProject(p)} 
+                                    <ProjectCard
+                                        key={project.id}
+                                        project={project}
+                                        onDeepDive={(p) => setDeepDiveProject(p)}
                                     />
                                 ))}
                             </div>
@@ -694,14 +726,14 @@
                             </p>
                         </div>
                     </footer>
-                    
+
                     {/* Floating Widgets */}
                     <AIChatWidget apiKey={apiKey} setApiKey={setApiKey} />
-                    <AIDeepDiveModal 
-                        isOpen={!!deepDiveProject} 
-                        project={deepDiveProject} 
+                    <AIDeepDiveModal
+                        isOpen={!!deepDiveProject}
+                        project={deepDiveProject}
                         apiKey={apiKey}
-                        onClose={() => setDeepDiveProject(null)} 
+                        onClose={() => setDeepDiveProject(null)}
                     />
                 </div>
             );
@@ -711,4 +743,5 @@
         root.render(<App />);
     </script>
 </body>
+
 </html>
